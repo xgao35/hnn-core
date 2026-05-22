@@ -1186,96 +1186,15 @@ def duecker_ET_model(params=None, add_erp_drives=False, mesh_shape=(10, 10)):
     receptor = "ampa"
     net.add_connection(src_cell, target_cell, loc, receptor, weight, delay, lamtha)
 
-    # Add drives, if requested
-    # ----------------------------------------------------------------------------------
-    if add_erp_drives:
-        weights_ampa_p1 = {
-            "L2_inhibitory": np.float64(0.007588122527131926),
-            "L2_pyramidal": np.float64(0.018642951414638384),
-            "L5_inhibitory": np.float64(7.6438985456048e-15),
-            "L5_pyramidal": np.float64(0.013984204478845295),
-        }
-        weights_nmda_p1 = {
-            "L2_inhibitory": np.float64(0.012050887238347885),
-            "L2_pyramidal": np.float64(0.029485349160794205),
-            "L5_inhibitory": np.float64(1.002171790226989e-15),
-            "L5_pyramidal": np.float64(0.005379056342376538),
-        }
-        synaptic_delays_p1 = {
-            "L2_inhibitory": 0.1,
-            "L2_pyramidal": 0.1,
-            "L5_inhibitory": 1.0,
-            "L5_pyramidal": 1.0,
-        }
-        net.add_evoked_drive(
-            "prox1",
-            location="proximal",
-            cell_specific=True,
-            mu=15.59527767691755,
-            sigma=2.792948035872017,
-            numspikes=1,
-            weights_ampa=weights_ampa_p1,
-            weights_nmda=weights_nmda_p1,
-            synaptic_delays=synaptic_delays_p1,
-        )
-
-        weights_ampa_d1 = {
-            "L2_inhibitory": np.float64(4.378900714089845e-06),
-            "L2_pyramidal": np.float64(8.300973449010934e-05),
-            "L5_pyramidal": np.float64(1.1808240677861086),
-        }
-        weights_nmda_d1 = {
-            "L2_inhibitory": np.float64(2.1176135674160224e-12),
-            "L2_pyramidal": np.float64(0.00010941280722617688),
-            "L5_pyramidal": np.float64(0.013519066989944073),
-        }
-        synaptic_delays_d1 = {
-            "L2_inhibitory": 0.1,
-            "L2_pyramidal": 0.1,
-            "L5_pyramidal": 0.1,
-        }
-        net.add_evoked_drive(
-            "dist1",
-            location="distal",
-            cell_specific=True,
-            mu=59.187666976120305,
-            sigma=4.446160189077672,
-            numspikes=4,
-            weights_ampa=weights_ampa_d1,
-            weights_nmda=weights_nmda_d1,
-            synaptic_delays=synaptic_delays_d1,
-        )
-
-        weights_ampa_p2 = {
-            "L2_inhibitory": np.float64(1.0000447086287455e-15),
-            "L2_pyramidal": np.float64(0.015172234470615126),
-            "L5_inhibitory": np.float64(2.247668491134226e-07),
-            "L5_pyramidal": np.float64(0.2984173605845747),
-        }
-        weights_nmda_p2 = {
-            "L2_inhibitory": np.float64(1.495423386739259e-15),
-            "L2_pyramidal": np.float64(1.9874771611430298e-05),
-            "L5_inhibitory": np.float64(7.46394548638012e-08),
-            "L5_pyramidal": np.float64(0.0012506313370813725),
-        }
-
-        synaptic_delays_p2 = {
-            "L2_inhibitory": 0.1,
-            "L2_pyramidal": 0.1,
-            "L5_inhibitory": 1.0,
-            "L5_pyramidal": 1.0,
-        }
-        net.add_evoked_drive(
-            "prox2",
-            location="proximal",
-            cell_specific=True,
-            mu=122.49858703637535,
-            sigma=14.42431814878363,
-            numspikes=3,
-            weights_ampa=weights_ampa_p2,
-            weights_nmda=weights_nmda_p2,
-            synaptic_delays=synaptic_delays_p2,
-        )
+    # NGFC drive: models slow apical-tuft GABAB inhibition from neurogliaform cells
+    net.add_ngfc_drive(
+        "ngfc",
+        mu=135.0,
+        sigma=4.0,
+        numspikes=1,
+        weights_gabab={"L2_pyramidal": 0.001, "L5ET": 0.001},
+        synaptic_delays={"L2_pyramidal": 0.1, "L5ET": 0.1},
+    )
 
     return net
 
