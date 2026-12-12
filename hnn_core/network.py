@@ -1090,10 +1090,10 @@ class Network:
         numspikes,
         weights_gabab=None,
         weights_gabaa=None,
-        synapse_type="gabab",
-        n_drive_cells="n_cells",
-        cell_specific=True,
-        space_constant=3.0,
+        synapse_type="both",
+        n_drive_cells=1,
+        cell_specific=False,
+        space_constant=30.0,
         synaptic_delays=0.1,
         probability=1.0,
         event_seed=2,
@@ -1102,7 +1102,7 @@ class Network:
         """Add an 'ngfc' external drive targeting apical inhibitory receptors.
 
         Models input from neurogliaform cells (NGFCs), activating GABAB and/or
-        GABAA receptors on the ``apical_tuft`` section of pyramidal cells.
+        GABAA receptors on the ``distal`` section of pyramidal cells.
         Spike times are drawn from a Gaussian distribution, identical to the
         evoked drive mechanism.
 
@@ -1162,10 +1162,9 @@ class Network:
 
         Notes
         -----
-        The location is fixed to ``'apical_tuft'``. The active receptor(s)
+        The location is fixed to ``'distal'``. The active receptor(s)
         are controlled by ``synapse_type``: ``'gabab'`` only, ``'gabaa'``
-        only, or ``'both'``. Only pyramidal cell types that have an
-        ``apical_tuft`` section are valid targets.
+        only, or ``'both'``. 
 
         Random seeding behavior across trials is the same as for
         :meth:`~hnn_core.Network.add_evoked_drive`.
@@ -1179,12 +1178,22 @@ class Network:
         if not self._legacy_mode:
             _check_drive_parameter_values("ngfc", sigma=sigma, numspikes=numspikes)
 
+        valid_targets = ("L2_pyramidal", "L5_pyramidal", "L2_inhibitory")
+        for wname, w in (("weights_gabab", weights_gabab),
+                         ("weights_gabaa", weights_gabaa)):
+            bad = set(w or {}) - set(valid_targets)
+            if bad:
+                raise ValueError(
+                    f"{wname} has invalid target cell types {sorted(bad)}; "
+                    f"valid targets are {list(valid_targets)}"
+                )
+
         active_gabab = weights_gabab if synapse_type in ("gabab", "both") else None
         active_gabaa = weights_gabaa if synapse_type in ("gabaa", "both") else None
 
         drive = _NetworkDrive()
         drive["type"] = "ngfc"
-        drive["location"] = "apical_tuft"
+        drive["location"] = "distal"
         drive["n_drive_cells"] = n_drive_cells
         drive["event_seed"] = event_seed
         drive["conn_seed"] = conn_seed
@@ -1203,7 +1212,7 @@ class Network:
             drive,
             weights_ampa=None,
             weights_nmda=None,
-            location="apical_tuft",
+            location="distal",
             space_constant=space_constant,
             synaptic_delays=synaptic_delays,
             n_drive_cells=n_drive_cells,
